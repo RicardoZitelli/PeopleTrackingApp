@@ -1,0 +1,92 @@
+﻿@{
+    ViewBag.Title = "Rastreamento de Pessoas";
+}
+
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden; /* sem scroll no início */
+    }
+
+    main {
+        height: calc(100vh - 130px); /* cabeçalho + rodapé */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #video-container {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: black;
+        border-radius: 8px;
+        overflow: hidden;
+        aspect-ratio: 4 / 3;
+        height: 90%; /* inicial responsivo */
+        max-height: calc(100vh - 150px);
+        width: auto;
+        resize: both; /* 🔹 permite redimensionar */
+        border: 1px solid #333;
+    }
+
+    #output, #trajectory {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+</style>
+
+<main>
+    <div id="video-container">
+        <!-- Fonte do vídeo -->
+        <video id="video" autoplay playsinline style="display:none;"></video>
+
+        <!-- Canvas principal -->
+        <canvas id="output"></canvas>
+
+        <!-- Canvas da trilha -->
+        <canvas id="trajectory"></canvas>
+    </div>
+</main>
+
+<!-- Bibliotecas -->
+<script src="https://cdn.jsdelivr.net/npm/@@tensorflow/tfjs"></script>
+<script src="https://cdn.jsdelivr.net/npm/@@tensorflow-models/pose-detection"></script>
+<script src="https://cdn.jsdelivr.net/npm/@@mediapipe/pose"></script>
+<script src="https://cdn.jsdelivr.net/npm/@@mediapipe/hands"></script>
+
+<!-- Scripts locais -->
+<script src="~/js/tracking.js"></script>
+<script src="~/js/trajectory.js"></script>
+<script src="~/js/resize.js"></script>
+
+<script>
+    // Ajuste inicial automático para preencher a tela
+    function ajustarCanvasInicial() {
+        const container = document.getElementById('video-container');
+        const output = document.getElementById('output');
+        const trajectory = document.getElementById('trajectory');
+
+        const rect = container.getBoundingClientRect();
+        output.width = rect.width;
+        output.height = rect.height;
+        trajectory.width = rect.width;
+        trajectory.height = rect.height;
+    }
+
+    // Habilita scroll apenas após o usuário começar a redimensionar
+    function habilitarScroll() {
+        document.body.style.overflow = 'auto';
+    }
+
+    window.addEventListener('load', ajustarCanvasInicial);
+    window.addEventListener('resize', ajustarCanvasInicial);
+    document.getElementById('video-container').addEventListener('mouseup', habilitarScroll);
+</script>
